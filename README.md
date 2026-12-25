@@ -1,5 +1,7 @@
 # pidmr-ts
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25638343.svg)](https://doi.org/10.5281/zenodo.25638343)
+
 TypeScript client and metadata normalizer for the **EOSC PID Meta Resolver** (`FC4E-WP5/fc4eosc-PIDMR-api`). Zero runtime dependencies. Works in Node.js 20+, Deno, Bun, Cloudflare Workers, and browsers.
 
 The EOSC PID Meta Resolver identifies and resolves roughly 50 persistent identifier systems across three resolution modes: `landingpage`, `metadata`, and `resource`. Because the upstream API returns target URLs rather than a common metadata payload, `pidmr-ts` provides typed wrappers for every public PIDMR endpoint alongside a `resolveFdo()` helper that fetches downstream metadata, parses Signposting `Link` headers and `Content-Digest` fixity headers, and normalizes 11 different metadata formats into one consistent JSON object.
