@@ -1,0 +1,49 @@
+{
+  "name": "pidmr-ts",
+  "version": "0.1.0",
+  "description": "Zero-dependency TypeScript client, FAIR Signposting parser, and multi-format FDO metadata normalizer for the EOSC PID Meta Resolver (PIDMR) API.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pinoyseoul/pidmr-ts.git"
+  },
+  "homepage": "https://github.com/pinoyseoul/pidmr-ts#readme",
+  "bugs": {
+    "url": "https://github.com/pinoyseoul/pidmr-ts/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "README.md",
+    "codemeta.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.ts"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "pidmr",
+    "eosc",
+    "faircore4eosc",
+    "persistent-identifiers",
+    "pid",
+    "fdo",
+    "fair-digital-objects",
+    "signposting",
+    "metadata",
+    "typescript"
+  ]
+}
