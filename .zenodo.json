@@ -1,0 +1,37 @@
+{
+  "title": "pidmr-ts: Zero-Dependency TypeScript Client for the EOSC PID Metaresolver API",
+  "upload_type": "software",
+  "access_right": "open",
+  "language": "eng",
+  "license": "apache-2.0",
+  "creators": [
+    {
+      "name": "Ang, Nash",
+      "affiliation": "OBRAA",
+      "orcid": "0009-0001-7920-4027"
+    }
+  ],
+  "description": "Integrating European Open Science Cloud identifier resolution into web applications and edge workers usually requires writing custom HTTP wrappers, timeout guards, and direct-resolution fallbacks from scratch.\n\npidmr-ts is a zero-dependency TypeScript client for the EOSC PID Metaresolver API. It supports identifier scheme detection, provider lookup, three-mode resolution across landing pages, metadata, and resources, and configurable timeout fallbacks across Node.js, browsers, and edge runtimes.",
+  "keywords": [
+    "EOSC",
+    "PIDMR",
+    "TypeScript",
+    "metaresolver",
+    "DOI",
+    "ARK",
+    "Handle",
+    "open science"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/pinoyseoul/pidmr-ts",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://api.pidmr.argo.grnet.gr/",
+      "relation": "references"
+    }
+  ],
+  "notes": "Vendor-neutral client compatible with Node.js 20+, modern browsers, and Cloudflare Workers. Archived in Software Heritage under Save Request #2804351."
+}
