@@ -178,4 +178,35 @@ describe('PidmrClient', () => {
     assert.equal(fdo.checksum?.algorithm, 'sha-256')
     assert.equal(fdo.signposting_links.length, 2)
   })
+
+  it('falls back to Crossref when direct-fallback DataCite lookup returns 404', async () => {
+    const client = new PidmrClient({
+      baseUrl: 'https://down-pidmr.example',
+      enableDirectFallback: true,
+      fetch: async (input) => {
+        const u = String(input)
+        if (u.startsWith('https://down-pidmr.example'))
+          throw new TypeError('fetch failed')
+        if (u.startsWith('https://api.datacite.org/dois/'))
+          return jsonResponse({ errors: [{ status: '404' }] }, 404)
+        if (u.startsWith('https://api.crossref.org/works/')) {
+          return jsonResponse({
+            message: {
+              DOI: '10.1000/journal-article',
+              title: ['Crossref Fallback Paper'],
+              publisher: 'University Press',
+              type: 'journal-article',
+              issued: { 'date-parts': [[2024, 6]] },
+            },
+          })
+        }
+        return jsonResponse({}, 404)
+      },
+    })
+
+    const fdo = await client.resolveFdo('10.1000/journal-article')
+    assert.equal(fdo.source_format, 'crossref_json')
+    assert.equal(fdo.title, 'Crossref Fallback Paper')
+    assert.equal(fdo.publication_date, '2024-06')
+  })
 })

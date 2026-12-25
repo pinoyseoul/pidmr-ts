@@ -51,8 +51,45 @@ export function parseSignpostingLinks(linkHeader: string | null | undefined): Si
   return results
 }
 
+const EXPECTED_BYTE_LENGTHS: Record<string, number> = {
+  'sha-256': 32,
+  sha256: 32,
+  'sha-512': 64,
+  sha512: 64,
+  'sha-1': 20,
+  sha1: 20,
+  md5: 16,
+}
+
+function maybeDecodeRfc9530Base64ToHex(algorithm: string, rawValue: string): string {
+  const expectedBytes = EXPECTED_BYTE_LENGTHS[algorithm]
+  if (!expectedBytes)
+    return rawValue
+  // Preserve already-hex values (e.g. 64-char hex for sha-256)
+  if (/^[a-f0-9]+$/i.test(rawValue) && rawValue.length === expectedBytes * 2)
+    return rawValue.toLowerCase()
+  // Decode RFC 9530 / RFC 8941 Base64 byte sequence via Web-standard atob()
+  if (/^[A-Za-z0-9+/]+=*$/.test(rawValue) && typeof globalThis.atob === 'function') {
+    try {
+      const binary = globalThis.atob(rawValue)
+      if (binary.length === expectedBytes) {
+        let hex = ''
+        for (let i = 0; i < binary.length; i++) {
+          hex += binary.charCodeAt(i).toString(16).padStart(2, '0')
+        }
+        return hex
+      }
+    }
+    catch {
+      // Keep raw value if not valid base64
+    }
+  }
+  return rawValue
+}
+
 /**
- * Parses an RFC 9530 Content-Digest or Repr-Digest header (e.g. sha-256=:hex_or_b64:).
+ * Parses an RFC 9530 Content-Digest or Repr-Digest header (e.g. sha-256=:base64_or_hex:).
+ * Decodes standard RFC 9530 Base64 byte sequences into lowercase hex while preserving already-hex digests.
  */
 export function parseContentDigest(digestHeader: string | null | undefined): FdoChecksum | null {
   if (!digestHeader || !digestHeader.trim())
@@ -62,8 +99,11 @@ export function parseContentDigest(digestHeader: string | null | undefined): Fdo
   if (!match)
     return null
 
+  const algorithm = match[1].toLowerCase()
+  const rawValue = match[2].trim()
+
   return {
-    algorithm: match[1].toLowerCase(),
-    value: match[2].trim(),
+    algorithm,
+    value: maybeDecodeRfc9530Base64ToHex(algorithm, rawValue),
   }
 }

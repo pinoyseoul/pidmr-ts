@@ -19,9 +19,30 @@ describe('Signposting and Digest Parsers', () => {
     assert.equal(links[2].href, 'https://example.org/file.pdf')
   })
 
-  it('parses RFC 9530 Content-Digest headers', () => {
-    const digest = parseContentDigest('sha-256=:abcdef0123456789:')
-    assert.deepEqual(digest, { algorithm: 'sha-256', value: 'abcdef0123456789' })
+  it('parses RFC 9530 Content-Digest headers in both Base64 and hex forms', () => {
+    const hexDigest = parseContentDigest(`sha-256=:${'a'.repeat(64)}:`)
+    assert.deepEqual(hexDigest, { algorithm: 'sha-256', value: 'a'.repeat(64) })
+
+    // Standard RFC 9530 Base64 for SHA-256 of empty byte string
+    const b64Digest = parseContentDigest('sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:')
+    assert.deepEqual(b64Digest, {
+      algorithm: 'sha-256',
+      value: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    })
+  })
+
+  it('detects Handle CHECKSUM algorithms accurately without mislabeling MD5 as SHA-256', () => {
+    const md5Handle = normalizeMetadata(
+      { handle: '21.1111/test', values: [{ type: 'CHECKSUM', data: { value: 'd41d8cd98f00b204e9800998ecf8427e' } }] },
+      { pid: 'hdl:21.1111/test', provider: 'epic' },
+    )
+    assert.deepEqual(md5Handle.checksum, { algorithm: 'md5', value: 'd41d8cd98f00b204e9800998ecf8427e' })
+
+    const prefixedHandle = normalizeMetadata(
+      { handle: '21.1111/test2', values: [{ type: 'CHECKSUM', data: { value: `sha256:${'b'.repeat(64)}` } }] },
+      { pid: 'hdl:21.1111/test2', provider: 'epic' },
+    )
+    assert.deepEqual(prefixedHandle.checksum, { algorithm: 'sha256', value: 'b'.repeat(64) })
   })
 })
 

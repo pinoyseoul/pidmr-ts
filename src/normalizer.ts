@@ -335,7 +335,23 @@ export function normalizeMetadata(payload: unknown, opts: NormalizeOptions): Nor
       rec.resource_url = rec.resource_url || urlVal
     }
     if (typeof checksumVal === 'string' && !rec.checksum) {
-      rec.checksum = { algorithm: 'sha-256', value: checksumVal }
+      const trimmed = checksumVal.trim()
+      const prefixed = trimmed.match(/^([a-z0-9_-]+)\s*:\s*([a-f0-9]+)$/i)
+      if (prefixed) {
+        rec.checksum = { algorithm: prefixed[1].toLowerCase(), value: prefixed[2].toLowerCase() }
+      }
+      else if (/^[a-f0-9]{64}$/i.test(trimmed)) {
+        rec.checksum = { algorithm: 'sha-256', value: trimmed.toLowerCase() }
+      }
+      else if (/^[a-f0-9]{40}$/i.test(trimmed)) {
+        rec.checksum = { algorithm: 'sha-1', value: trimmed.toLowerCase() }
+      }
+      else if (/^[a-f0-9]{32}$/i.test(trimmed)) {
+        rec.checksum = { algorithm: 'md5', value: trimmed.toLowerCase() }
+      }
+      else if (trimmed) {
+        rec.checksum = { algorithm: 'unknown', value: trimmed }
+      }
     }
     if (opts.includeRaw)
       rec.raw = obj

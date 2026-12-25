@@ -273,13 +273,29 @@ export class PidmrClient {
     }
 
     try {
-      const metaRes = await this.fetchImpl(metadataUrl, {
-        headers: {
-          Accept: 'application/json, application/ld+json;q=0.9, application/xml;q=0.8, text/plain;q=0.7',
-          'User-Agent': this.userAgent,
-        },
+      const metaHeaders = {
+        Accept: 'application/json, application/ld+json;q=0.9, application/xml;q=0.8, text/plain;q=0.7',
+        'User-Agent': this.userAgent,
+      }
+      let effectiveMetadataUrl = metadataUrl
+      let metaRes = await this.fetchImpl(effectiveMetadataUrl, {
+        headers: metaHeaders,
         signal: AbortSignal.timeout(this.timeoutMs),
       })
+
+      // If direct-fallback DataCite lookup returns 404 for a Crossref DOI, try Crossref once
+      if (metaRes.status === 404 && effectiveMetadataUrl.startsWith('https://api.datacite.org/dois/')) {
+        const encodedDoi = effectiveMetadataUrl.slice('https://api.datacite.org/dois/'.length)
+        const crossrefUrl = `https://api.crossref.org/works/${encodedDoi}`
+        const crRes = await this.fetchImpl(crossrefUrl, {
+          headers: metaHeaders,
+          signal: AbortSignal.timeout(this.timeoutMs),
+        })
+        if (crRes.ok) {
+          effectiveMetadataUrl = crossrefUrl
+          metaRes = crRes
+        }
+      }
 
       const contentType = metaRes.headers.get('content-type') || ''
       const signpostingLinks = parseSignpostingLinks(metaRes.headers.get('link'))
@@ -290,7 +306,7 @@ export class PidmrClient {
           pid,
           provider: providerType,
           landingPageUrl,
-          metadataUrl,
+          metadataUrl: effectiveMetadataUrl,
           resourceUrl,
           checksum,
           signpostingLinks,
@@ -306,7 +322,7 @@ export class PidmrClient {
         pid,
         provider: providerType,
         landingPageUrl,
-        metadataUrl,
+        metadataUrl: effectiveMetadataUrl,
         resourceUrl,
         resourcePathInMetadata: options.resourcePathInMetadata,
         contentType,
