@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "pidmr-ts: Zero-Dependency TypeScript Client for the EOSC PID Metaresolver API"
+authors:
+  - family-names: "Ang"
+    given-names: "Nash"
+    affiliation: "OBRAA"
+    orcid: "https://orcid.org/0009-0001-7920-4027"
+repository-code: "https://github.com/pinoyseoul/pidmr-ts"
+license: "Apache-2.0"
+keywords:
+  - "EOSC"
+  - "PIDMR"
+  - "TypeScript"
+  - "metaresolver"
+  - "DOI"
+  - "ARK"
+  - "Handle"
+  - "open science"
